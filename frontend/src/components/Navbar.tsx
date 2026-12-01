@@ -15,6 +15,7 @@ import {
 import { Recruiter } from '../types';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
+import { api } from '../services/api';
 
 interface NavbarProps {
   activeTab: 'dashboard' | 'jobs' | 'applications' | 'ranking' | 'candidate';
@@ -34,6 +35,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   dbStatus,
 }) => {
   const [showRecruiterDropdown, setShowRecruiterDropdown] = useState(false);
+  const [recruitersList, setRecruitersList] = useState<Recruiter[]>([]);
+
+  React.useEffect(() => {
+    api.getRecruiters().then((list) => {
+      if (list && list.length > 0) {
+        setRecruitersList(list);
+      }
+    });
+  }, []);
 
   const navItems = [
     { id: 'dashboard' as const, label: 'Dashboard', icon: LayoutDashboard },
@@ -109,28 +119,33 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             {showRecruiterDropdown && (
-              <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-zinc-900 border border-zinc-800 shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="absolute right-0 mt-2 w-64 rounded-2xl bg-zinc-900 border border-zinc-800 shadow-2xl p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100 max-h-80 overflow-y-auto">
                 <div className="px-3 py-2 border-b border-zinc-800 mb-1">
-                  <div className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Switch Recruiter (Demo)</div>
+                  <div className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">Switch Recruiter Company</div>
                 </div>
-                {[
-                  { id: 1, name: 'Sarah Connor', company: 'TechCorp Solutions' },
-                  { id: 2, name: 'Marcus Wright', company: 'CloudScale Systems' },
-                  { id: 3, name: 'Elena Fisher', company: 'Apex Robotics' },
-                ].map((rec) => (
+                {(recruitersList.length > 0
+                  ? recruitersList
+                  : [
+                      { recruiter_id: 1, name: 'Diana Prince', company_name: 'TechCorp Systems' },
+                      { recruiter_id: 2, name: 'Evan Wright', company_name: 'Innovate LLC' },
+                      { recruiter_id: 3, name: 'Fiona Gallagher', company_name: 'CloudScale Technologies' },
+                      { recruiter_id: 4, name: 'George Miller', company_name: 'DataMind AI Labs' },
+                      { recruiter_id: 5, name: 'Hannah Abbott', company_name: 'NextGen Solutions' },
+                    ]
+                ).map((rec: any) => (
                   <button
-                    key={rec.id}
+                    key={rec.recruiter_id}
                     onClick={() => {
-                      onSwitchRecruiter(rec.id);
+                      onSwitchRecruiter(rec.recruiter_id);
                       setShowRecruiterDropdown(false);
                     }}
                     className={`w-full text-left px-3 py-2 rounded-xl text-xs flex flex-col transition-colors ${
-                      currentRecruiter?.recruiter_id === rec.id
+                      currentRecruiter?.recruiter_id === rec.recruiter_id
                         ? 'bg-zinc-800 text-white font-medium'
                         : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50'
                     }`}
                   >
-                    <span className="font-semibold text-zinc-200">{rec.company}</span>
+                    <span className="font-semibold text-zinc-200">{rec.company_name}</span>
                     <span className="text-[11px] text-zinc-500">{rec.name}</span>
                   </button>
                 ))}

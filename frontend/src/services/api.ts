@@ -23,6 +23,12 @@ export const api = {
   },
 
   // Recruiters
+  getRecruiters: async (): Promise<Recruiter[]> => {
+    const res = await fetch(`${API_BASE}/recruiters`);
+    const json = await res.json();
+    return json.data || [];
+  },
+
   getRecruiter: async (id: number): Promise<Recruiter> => {
     const res = await fetch(`${API_BASE}/recruiters/${id}`);
     const json = await res.json();

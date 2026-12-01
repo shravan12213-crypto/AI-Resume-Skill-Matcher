@@ -2,6 +2,19 @@
 import { Request, Response, NextFunction } from 'express';
 import * as recruiterService from '../services/recruiterService';
 
+export const getAllRecruiters = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const recruiters = await recruiterService.getAllRecruiters();
+    res.json({ success: true, data: recruiters });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getRecruiterProfile = async (
   req: Request,
   res: Response,

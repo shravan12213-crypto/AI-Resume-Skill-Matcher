@@ -11,6 +11,24 @@ export interface RecruiterProfile {
   created_at: Date;
 }
 
+export const getAllRecruiters = async (): Promise<RecruiterProfile[]> => {
+  const sql = `
+    SELECT 
+      r.recruiter_id,
+      r.user_id,
+      u.name,
+      u.email,
+      r.company_name,
+      r.designation,
+      u.created_at
+    FROM recruiters r
+    JOIN users u ON r.user_id = u.user_id
+    ORDER BY r.recruiter_id ASC;
+  `;
+  const result = await query<RecruiterProfile>(sql);
+  return result.rows;
+};
+
 export const getRecruiterById = async (recruiterId: number): Promise<RecruiterProfile | null> => {
   const sql = `
     SELECT 

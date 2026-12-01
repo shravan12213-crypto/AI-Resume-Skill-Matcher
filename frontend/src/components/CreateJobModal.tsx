@@ -1,9 +1,8 @@
 // frontend/src/components/CreateJobModal.tsx
 import React, { useState } from 'react';
-import { X, Plus, Trash2, CheckCircle2, AlertCircle, Briefcase, Sparkles, Layers } from 'lucide-react';
+import { X, Plus, Trash2, AlertCircle, Briefcase } from 'lucide-react';
 import { api } from '../services/api';
 import { Button } from './ui/Button';
-import { Badge } from './ui/Badge';
 
 interface CreateJobModalProps {
   isOpen: boolean;
@@ -94,147 +93,150 @@ export const CreateJobModal: React.FC<CreateJobModalProps> = ({
     }
   };
 
+  const inputClass =
+    'h-10 w-full rounded-full border border-border bg-card px-4 text-[13px] text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20';
+  const labelClass = 'text-[12px] font-semibold text-muted-foreground';
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-2xl bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101828]/40 p-4">
+      <div className="flex max-h-[90vh] w-full max-w-modal flex-col overflow-hidden rounded-panel border border-border bg-card">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-zinc-800 bg-zinc-900/90">
-          <div>
-            <h2 className="text-base font-semibold text-white font-display flex items-center gap-2">
-              <Briefcase className="w-4 h-4 text-zinc-300" />
-              <span>Create New Position</span>
+        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 text-[18px] font-bold tracking-tight text-foreground">
+              <Briefcase className="h-4 w-4 text-muted-foreground" />
+              <span>Create new position</span>
             </h2>
-            <p className="text-xs text-zinc-400">
-              Persisted atomically across <code className="text-zinc-200 font-mono text-[11px]">jobs</code> and <code className="text-zinc-200 font-mono text-[11px]">job_skills</code> in a single transaction.
+            <p className="mt-0.5 text-[12px] text-muted-foreground">
+              Saved atomically to jobs and job_skills in one transaction.
             </p>
           </div>
-          <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0 rounded-full">
-            <X className="w-4 h-4 text-zinc-400" />
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={onClose}
+            className="flex-shrink-0"
+            aria-label="Close"
+          >
+            <X className="h-4 w-4" />
           </Button>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto flex-1 text-xs">
-          {error && (
-            <div className="p-3 bg-rose-500/10 border border-rose-500/30 rounded-xl text-rose-400 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 flex-shrink-0" />
-              <span>{error}</span>
-            </div>
-          )}
+        {/* Body */}
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
+            {error && (
+              <div className="flex items-center gap-2 rounded-card border border-danger/20 bg-danger-soft px-4 py-3 text-[13px] font-semibold text-danger">
+                <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
 
-          {/* Job Title */}
-          <div className="space-y-1.5">
-            <label className="font-medium text-zinc-300">Position Title *</label>
-            <input
-              type="text"
-              required
-              placeholder="e.g. Senior Backend Engineer (PostgreSQL)"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500"
-            />
-          </div>
-
-          {/* Location & Min Experience */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="font-medium text-zinc-300">Location</label>
+              <label className={labelClass}>Position title *</label>
               <input
                 type="text"
-                placeholder="e.g. Remote / San Francisco, CA"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500"
+                required
+                placeholder="e.g. Senior Backend Engineer (PostgreSQL)"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                className={inputClass}
               />
             </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label className={labelClass}>Location</label>
+                <input
+                  type="text"
+                  placeholder="Remote / San Francisco, CA"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className={inputClass}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className={labelClass}>Minimum experience (years)</label>
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  value={experienceRequired}
+                  onChange={(e) => setExperienceRequired(parseFloat(e.target.value))}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+
             <div className="space-y-1.5">
-              <label className="font-medium text-zinc-300">Minimum Experience (Years)</label>
-              <input
-                type="number"
-                step="0.5"
-                min="0"
-                value={experienceRequired}
-                onChange={(e) => setExperienceRequired(parseFloat(e.target.value))}
-                className="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 focus:outline-none focus:ring-1 focus:ring-zinc-500 font-mono"
+              <label className={labelClass}>Job description & responsibilities</label>
+              <textarea
+                rows={3}
+                placeholder="Describe core responsibilities, tech stack and requirements..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full rounded-card border border-border bg-card p-3 text-[13px] text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
-          </div>
 
-          {/* Description */}
-          <div className="space-y-1.5">
-            <label className="font-medium text-zinc-300">Job Description & Responsibilities</label>
-            <textarea
-              rows={3}
-              placeholder="Describe core job responsibilities, tech stack, and requirements..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-zinc-950 border border-zinc-800 rounded-xl text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500"
-            />
-          </div>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <label className={labelClass}>Required & preferred skills (job_skills)</label>
+                <span className="text-[11px] font-semibold text-muted-foreground">
+                  {selectedSkills.length} configured
+                </span>
+              </div>
 
-          {/* Skill Requirements */}
-          <div className="space-y-3 pt-2">
-            <label className="font-medium text-zinc-300 flex items-center justify-between">
-              <span>Required & Preferred Skills (Bridge Table: `job_skills`)</span>
-              <span className="text-[11px] text-zinc-500 font-mono">
-                {selectedSkills.length} configured
-              </span>
-            </label>
+              <div className="flex flex-wrap items-center gap-1.5 rounded-card border border-border bg-muted p-3">
+                <span className="mr-1 text-[11px] font-semibold text-muted-foreground">Quick add:</span>
+                {AVAILABLE_SKILLS.map((sk) => {
+                  const isSelected = selectedSkills.some((s) => s.skill_id === sk.skill_id);
+                  return (
+                    <button
+                      key={sk.skill_id}
+                      type="button"
+                      disabled={isSelected}
+                      onClick={() => handleAddSkill(sk.skill_id)}
+                      className={`flex items-center gap-1 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+                        isSelected
+                          ? 'cursor-not-allowed border-transparent bg-card text-muted-foreground/50'
+                          : 'border-border bg-card text-foreground hover:border-ink'
+                      }`}
+                    >
+                      <Plus className="h-3 w-3" />
+                      <span>{sk.skill_name}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-            {/* Quick Add Available Skills */}
-            <div className="flex flex-wrap gap-1.5 p-3 rounded-xl bg-zinc-950/60 border border-zinc-800">
-              <span className="text-[11px] text-zinc-400 mr-2 py-0.5">Quick add:</span>
-              {AVAILABLE_SKILLS.map((sk) => {
-                const isSelected = selectedSkills.some((s) => s.skill_id === sk.skill_id);
-                return (
-                  <button
-                    key={sk.skill_id}
-                    type="button"
-                    disabled={isSelected}
-                    onClick={() => handleAddSkill(sk.skill_id)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors flex items-center gap-1 ${
-                      isSelected
-                        ? 'bg-zinc-900 text-zinc-600 border border-zinc-900 cursor-not-allowed'
-                        : 'bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 hover:text-white'
-                    }`}
-                  >
-                    <Plus className="w-3 h-3" />
-                    <span>{sk.skill_name}</span>
-                  </button>
-                );
-              })}
-            </div>
+              <div className="space-y-2">
+                {selectedSkills.map((sk) => {
+                  const skillInfo = AVAILABLE_SKILLS.find((s) => s.skill_id === sk.skill_id);
+                  return (
+                    <div
+                      key={sk.skill_id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-border p-3"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-[13px] font-bold text-foreground">
+                          {skillInfo?.skill_name || `Skill #${sk.skill_id}`}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleToggleRequired(sk.skill_id)}
+                          className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide transition-colors ${
+                            sk.is_required
+                              ? 'bg-success-soft text-success'
+                              : 'bg-muted text-muted-foreground'
+                          }`}
+                        >
+                          {sk.is_required ? 'Required' : 'Preferred'}
+                        </button>
+                      </div>
 
-            {/* Selected Skills Matrix */}
-            <div className="space-y-2">
-              {selectedSkills.map((sk) => {
-                const skillInfo = AVAILABLE_SKILLS.find((s) => s.skill_id === sk.skill_id);
-                return (
-                  <div
-                    key={sk.skill_id}
-                    className="flex items-center justify-between p-3 rounded-xl bg-zinc-950 border border-zinc-800/80"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-semibold text-zinc-200">
-                        {skillInfo?.skill_name || `Skill #${sk.skill_id}`}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleToggleRequired(sk.skill_id)}
-                        className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded-md font-semibold transition-colors ${
-                          sk.is_required
-                            ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                            : 'bg-zinc-800 text-zinc-400 border border-zinc-700'
-                        }`}
-                      >
-                        {sk.is_required ? 'Required (Mandatory)' : 'Preferred'}
-                      </button>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-1.5 text-zinc-400">
-                        <span className="text-[11px]">Min exp:</span>
+                      <div className="flex items-center gap-2">
+                        <label className="text-[11px] font-semibold text-muted-foreground">Min exp</label>
                         <input
                           type="number"
                           step="0.5"
@@ -248,34 +250,34 @@ export const CreateJobModal: React.FC<CreateJobModalProps> = ({
                               )
                             );
                           }}
-                          className="w-16 px-2 py-1 bg-zinc-900 border border-zinc-800 rounded-lg text-zinc-200 text-xs font-mono"
+                          className="h-8 w-16 rounded-full border border-border bg-card px-2 text-center text-[12px] font-semibold text-foreground focus:border-primary focus:outline-none"
                         />
-                        <span className="text-[11px]">yrs</span>
+                        <span className="text-[11px] text-muted-foreground">yrs</span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => handleRemoveSkill(sk.skill_id)}
+                          className="h-8 w-8 text-muted-foreground hover:text-danger"
+                          aria-label={`Remove ${skillInfo?.skill_name || 'skill'}`}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
                       </div>
-
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleRemoveSkill(sk.skill_id)}
-                        className="h-7 w-7 p-0 text-zinc-500 hover:text-rose-400"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </Button>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          {/* Action Buttons */}
-          <div className="pt-4 border-t border-zinc-800 flex items-center justify-end gap-3">
+          {/* Footer */}
+          <div className="flex items-center justify-end gap-2 border-t border-border px-6 py-4">
             <Button type="button" variant="outline" size="sm" onClick={onClose}>
               Cancel
             </Button>
-            <Button type="submit" size="sm" disabled={loading}>
-              {loading ? 'Creating Posting...' : 'Publish Job Posting'}
+            <Button type="submit" variant="primary" size="sm" disabled={loading}>
+              {loading ? 'Creating posting...' : 'Publish Job Posting'}
             </Button>
           </div>
         </form>

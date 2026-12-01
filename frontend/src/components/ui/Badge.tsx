@@ -13,18 +13,18 @@ export const Badge: React.FC<BadgeProps> = ({
   children,
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium tracking-wide transition-colors select-none';
+  const baseStyles = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold leading-none transition-colors select-none';
 
   const variants = {
-    default: 'bg-zinc-800 text-zinc-200 border border-zinc-700/60',
-    secondary: 'bg-zinc-900/80 text-zinc-400 border border-zinc-800',
-    outline: 'border border-zinc-700/80 text-zinc-300 bg-transparent',
-    success: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
-    warning: 'bg-amber-500/10 text-amber-400 border border-amber-500/20',
-    destructive: 'bg-rose-500/10 text-rose-400 border border-rose-500/20',
-    accent: 'bg-indigo-500/10 text-indigo-300 border border-indigo-500/20',
-    matched: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30',
-    missing: 'bg-zinc-800/80 text-zinc-400 border border-dashed border-zinc-700',
+    default: 'bg-ink text-ink-foreground',
+    secondary: 'bg-muted text-muted-foreground border border-border',
+    outline: 'border border-border text-muted-foreground bg-card',
+    success: 'bg-success-soft text-success',
+    warning: 'bg-warning-soft text-warning',
+    destructive: 'bg-danger-soft text-danger',
+    accent: 'bg-primary/10 text-emphasis',
+    matched: 'bg-success-soft text-success',
+    missing: 'bg-muted text-muted-foreground border border-dashed border-border',
   };
 
   return (

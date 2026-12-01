@@ -7,12 +7,7 @@ export const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={twMerge(
-        clsx(
-          'rounded-2xl border border-zinc-800/80 bg-zinc-950/60 backdrop-blur-xl text-zinc-100 shadow-xl transition-all duration-200',
-          className
-        )
-      )}
+      className={twMerge(clsx('rounded-panel border border-border bg-card text-foreground', className))}
       {...props}
     />
   )
@@ -21,7 +16,7 @@ Card.displayName = 'Card';
 
 export const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={twMerge(clsx('flex flex-col space-y-1.5 p-6', className))} {...props} />
+    <div ref={ref} className={twMerge(clsx('flex flex-col space-y-1.5 p-6 pb-3', className))} {...props} />
   )
 );
 CardHeader.displayName = 'CardHeader';
@@ -30,7 +25,7 @@ export const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttribut
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={twMerge(clsx('text-lg font-semibold leading-none tracking-tight text-zinc-100', className))}
+      className={twMerge(clsx('text-[18px] font-bold leading-tight tracking-tight text-foreground', className))}
       {...props}
     />
   )
@@ -39,7 +34,7 @@ CardTitle.displayName = 'CardTitle';
 
 export const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
   ({ className, ...props }, ref) => (
-    <p ref={ref} className={twMerge(clsx('text-sm text-zinc-400 leading-relaxed', className))} {...props} />
+    <p ref={ref} className={twMerge(clsx('text-[13px] leading-relaxed text-muted-foreground', className))} {...props} />
   )
 );
 CardDescription.displayName = 'CardDescription';
@@ -53,7 +48,7 @@ CardContent.displayName = 'CardContent';
 
 export const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={twMerge(clsx('flex items-center p-6 pt-0 border-t border-zinc-800/50 mt-4', className))} {...props} />
+    <div ref={ref} className={twMerge(clsx('flex items-center p-6 pt-0', className))} {...props} />
   )
 );
 CardFooter.displayName = 'CardFooter';

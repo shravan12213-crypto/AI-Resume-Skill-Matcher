@@ -4,9 +4,8 @@ import {
   X,
   CheckCircle2,
   XCircle,
-  Award,
-  Database,
   Briefcase,
+  Database,
   Loader2,
   Sparkles,
   Calculator
@@ -55,174 +54,167 @@ export const ExplainMatchModal: React.FC<ExplainMatchModalProps> = ({
   const expContribution = (expScore * 0.2).toFixed(1);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-2xl bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-        
-        {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-zinc-800 bg-zinc-900/90">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-zinc-400" />
-              <h2 className="text-base font-semibold text-white font-display">
-                Transparent Match Calculation
-              </h2>
-            </div>
-            <p className="text-xs text-zinc-400">
-              Deterministic breakdown for candidate <span className="text-zinc-200 font-medium">{data?.scores?.candidate_name || `#${candidateId}`}</span>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101828]/40 p-4">
+      <div className="flex max-h-[90vh] w-full max-w-modal flex-col overflow-hidden rounded-panel border border-border bg-card">
+        {/* Header */}
+        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 text-[18px] font-bold tracking-tight text-foreground">
+              <Calculator className="h-4 w-4 text-muted-foreground" />
+              <span>Match breakdown</span>
+            </h2>
+            <p className="mt-0.5 text-[12px] text-muted-foreground">
+              Deterministic score for{' '}
+              <span className="font-semibold text-foreground">
+                {data?.scores?.candidate_name || `#${candidateId}`}
+              </span>
             </p>
           </div>
-          <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0 rounded-full">
-            <X className="w-4 h-4 text-zinc-400" />
+          <Button variant="outline" size="icon" onClick={onClose} className="flex-shrink-0" aria-label="Close">
+            <X className="h-4 w-4" />
           </Button>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-6 space-y-6 overflow-y-auto flex-1">
+        {/* Body */}
+        <div className="flex-1 space-y-5 overflow-y-auto px-6 py-5">
           {loading ? (
-            <div className="py-12 flex flex-col items-center justify-center text-zinc-400 space-y-2">
-              <Loader2 className="w-7 h-7 animate-spin text-zinc-400" />
-              <span className="text-xs font-medium">Computing in-database score breakdown...</span>
+            <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
+              <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
+              <span className="text-[13px] font-semibold text-foreground">Computing score breakdown...</span>
             </div>
           ) : (
             <>
-              {/* Formula & Overall Score Banner */}
-              <div className="p-5 rounded-2xl bg-zinc-950/80 border border-zinc-800">
-                <div className="flex items-center justify-between">
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
-                      Locked Weighting Formula
+              {/* Formula + overall */}
+              <div className="rounded-panel bg-muted p-5">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      Locked weighting formula
                     </span>
-                    <div className="text-xs font-mono text-zinc-200 bg-zinc-900/80 px-2 py-1 rounded-lg border border-zinc-800">
-                      Final Score = (Skill Score * 0.50) + (Semantic Score * 0.30) + (Experience Score * 0.20)
+                    <div className="mt-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-[12px] font-semibold text-foreground">
+                      (Skill × 0.50) + (Semantic × 0.30) + (Experience × 0.20)
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500">Overall Match</div>
-                    <div className="text-3xl font-bold font-display text-white">
+                    <div className="text-[11px] font-semibold text-muted-foreground">Overall match</div>
+                    <div className="text-[32px] font-extrabold leading-none tracking-tight text-foreground">
                       {finalScore.toFixed(1)}%
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* 3 Metric Score Breakdown Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {/* Skill Score (50%) */}
-                <div className="bg-zinc-950/60 border border-zinc-800/80 rounded-2xl p-4 space-y-2">
-                  <div className="flex items-center justify-between text-xs text-zinc-400">
-                    <span className="flex items-center gap-1.5 font-medium text-zinc-200">
-                      <Database className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Skill Match</span>
+              {/* Three metrics */}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-panel border border-border p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
+                      <Database className="h-3.5 w-3.5 text-emphasis" />
+                      <span>Skill</span>
                     </span>
-                    <span className="text-emerald-400 font-bold font-mono">{skillScore.toFixed(0)}%</span>
+                    <span className="text-[14px] font-extrabold text-emphasis">{skillScore.toFixed(0)}%</span>
                   </div>
-                  <div className="flex justify-between text-[11px] text-zinc-400 pt-1 border-t border-zinc-800/50">
-                    <span>Weight: <strong className="text-zinc-200">50%</strong></span>
-                    <span>Contribution: <strong className="text-emerald-300 font-mono">+{skillContribution} pts</strong></span>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
+                    <div className="h-full rounded-full bg-emphasis" style={{ width: `${Math.min(100, Math.max(0, skillScore))}%` }} />
+                  </div>
+                  <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                    <span>Weight 50%</span>
+                    <span className="font-semibold text-foreground">+{skillContribution} pts</span>
                   </div>
                 </div>
 
-                {/* Semantic Score (30%) */}
-                <div className="bg-zinc-950/60 border border-zinc-800/80 rounded-2xl p-4 space-y-2">
-                  <div className="flex items-center justify-between text-xs text-zinc-400">
-                    <span className="flex items-center gap-1.5 font-medium text-zinc-200">
-                      <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-                      <span>Semantic Match</span>
+                <div className="rounded-panel border border-border p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
+                      <Sparkles className="h-3.5 w-3.5 text-primary" />
+                      <span>Semantic</span>
                     </span>
-                    <span className="text-purple-400 font-bold font-mono">{semanticScore.toFixed(0)}%</span>
+                    <span className="text-[14px] font-extrabold text-primary">{semanticScore.toFixed(0)}%</span>
                   </div>
-                  <div className="flex justify-between text-[11px] text-zinc-400 pt-1 border-t border-zinc-800/50">
-                    <span>Weight: <strong className="text-zinc-200">30%</strong></span>
-                    <span>Contribution: <strong className="text-purple-300 font-mono">+{semanticContribution} pts</strong></span>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${Math.min(100, Math.max(0, semanticScore))}%` }} />
+                  </div>
+                  <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                    <span>Weight 30%</span>
+                    <span className="font-semibold text-foreground">+{semanticContribution} pts</span>
                   </div>
                 </div>
 
-                {/* Experience Score (20%) */}
-                <div className="bg-zinc-950/60 border border-zinc-800/80 rounded-2xl p-4 space-y-2">
-                  <div className="flex items-center justify-between text-xs text-zinc-400">
-                    <span className="flex items-center gap-1.5 font-medium text-zinc-200">
-                      <Briefcase className="w-3.5 h-3.5 text-indigo-400" />
-                      <span>Experience Match</span>
+                <div className="rounded-panel border border-border p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
+                      <Briefcase className="h-3.5 w-3.5 text-foreground" />
+                      <span>Experience</span>
                     </span>
-                    <span className="text-indigo-400 font-bold font-mono">{expScore.toFixed(0)}%</span>
+                    <span className="text-[14px] font-extrabold text-foreground">{expScore.toFixed(0)}%</span>
                   </div>
-                  <div className="flex justify-between text-[11px] text-zinc-400 pt-1 border-t border-zinc-800/50">
-                    <span>Weight: <strong className="text-zinc-200">20%</strong></span>
-                    <span>Contribution: <strong className="text-indigo-300 font-mono">+{expContribution} pts</strong></span>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
+                    <div className="h-full rounded-full bg-ink" style={{ width: `${Math.min(100, Math.max(0, expScore))}%` }} />
+                  </div>
+                  <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
+                    <span>Weight 20%</span>
+                    <span className="font-semibold text-foreground">+{expContribution} pts</span>
                   </div>
                 </div>
               </div>
 
-              {/* Matched vs Missing Skills */}
-              <div className="space-y-4 pt-1">
-                {/* Matched Skills */}
-                <div className="space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>Matched Skills</span>
-                    <span className="text-zinc-500 font-mono text-[11px]">
-                      ({data?.matched_skills?.length || 0})
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    {data?.matched_skills && data.matched_skills.length > 0 ? (
-                      data.matched_skills.map((s, idx) => (
-                        <Badge key={idx} variant="matched" className="py-1 px-2.5 gap-1.5">
-                          <span>✅</span>
-                          <span>{s.skill_name}</span>
-                          {s.proficiency && (
-                            <span className="text-[10px] text-emerald-400/80 font-mono">
-                              ({s.proficiency})
-                            </span>
-                          )}
-                        </Badge>
-                      ))
-                    ) : (
-                      <span className="text-xs text-zinc-500 italic">No matching skills found.</span>
-                    )}
-                  </div>
+              {/* Matched skills */}
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 text-[13px] font-bold text-foreground">
+                  <CheckCircle2 className="h-4 w-4 text-success" />
+                  <span>Matched skills</span>
+                  <span className="text-[11px] font-semibold text-muted-foreground">
+                    ({data?.matched_skills?.length || 0})
+                  </span>
                 </div>
-
-                {/* Missing Skills */}
-                <div className="space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-300">
-                    <XCircle className="w-4 h-4 text-rose-400" />
-                    <span>Missing Required Skills</span>
-                    <span className="text-zinc-500 font-mono text-[11px]">
-                      ({data?.missing_skills?.length || 0})
-                    </span>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2">
-                    {data?.missing_skills && data.missing_skills.length > 0 ? (
-                      data.missing_skills.map((s, idx) => (
-                        <Badge key={idx} variant="missing" className="py-1 px-2.5 gap-1.5">
-                          <span className="text-rose-400">❌</span>
-                          <span>{s.skill_name}</span>
-                          {s.is_required && (
-                            <span className="text-[9px] uppercase font-mono text-amber-400 font-bold">
-                              Required
-                            </span>
-                          )}
-                        </Badge>
-                      ))
-                    ) : (
-                      <Badge variant="success" className="text-xs">
-                        All required job skills are satisfied!
+                <div className="flex flex-wrap gap-1.5">
+                  {data?.matched_skills && data.matched_skills.length > 0 ? (
+                    data.matched_skills.map((s, idx) => (
+                      <Badge key={idx} variant="matched">
+                        <span>{s.skill_name}</span>
+                        {s.proficiency && (
+                          <span className="text-[10px] font-medium opacity-70">({s.proficiency})</span>
+                        )}
                       </Badge>
-                    )}
-                  </div>
+                    ))
+                  ) : (
+                    <span className="text-[12px] italic text-muted-foreground">No matching skills found.</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Missing skills */}
+              <div className="space-y-2">
+                <div className="flex items-center gap-1.5 text-[13px] font-bold text-foreground">
+                  <XCircle className="h-4 w-4 text-danger" />
+                  <span>Missing required skills</span>
+                  <span className="text-[11px] font-semibold text-muted-foreground">
+                    ({data?.missing_skills?.length || 0})
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {data?.missing_skills && data.missing_skills.length > 0 ? (
+                    data.missing_skills.map((s, idx) => (
+                      <Badge key={idx} variant="missing">
+                        <span>{s.skill_name}</span>
+                        {s.is_required && (
+                          <span className="text-[10px] font-bold uppercase text-warning">Required</span>
+                        )}
+                      </Badge>
+                    ))
+                  ) : (
+                    <Badge variant="success">All required job skills are satisfied</Badge>
+                  )}
                 </div>
               </div>
             </>
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="px-6 py-4 border-t border-zinc-800 bg-zinc-950/60 flex justify-end">
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Close Breakdown
+        {/* Footer */}
+        <div className="flex justify-end border-t border-border px-6 py-4">
+          <Button variant="outline" size="sm" onClick={onClose}>
+            Close breakdown
           </Button>
         </div>
       </div>

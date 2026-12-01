@@ -5,227 +5,377 @@ import {
   Users,
   CheckCircle2,
   TrendingUp,
-  ArrowUpRight,
-  Plus,
-  Sparkles,
   MapPin,
   Clock,
-  Layers,
-  Database,
-  Search
+  Sparkles,
 } from 'lucide-react';
 import { JobSummaryStats, Recruiter } from '../types';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from './ui/Card';
-import { Badge } from './ui/Badge';
+import { Card } from './ui/Card';
 import { Button } from './ui/Button';
+import { Badge } from './ui/Badge';
 
 interface DashboardViewProps {
   recruiter: Recruiter | null;
   jobs: JobSummaryStats[];
   onSelectJob: (jobId: number, targetTab: 'applications' | 'ranking') => void;
   openCreateModal: () => void;
+  mode?: 'dashboard' | 'jobs';
 }
+
+const jobTitle = (job: JobSummaryStats) => job.job_title || job.title || `Job #${job.job_id}`;
+const jobStatus = (job: JobSummaryStats) => job.job_status || job.status || 'unknown';
+const matchValue = (job: JobSummaryStats) =>
+  job.avg_match_score === null || job.avg_match_score === undefined ? null : Number(job.avg_match_score);
+
+const KpiCard: React.FC<{
+  label: string;
+  value: string | number;
+  note: string;
+  icon: React.ComponentType<{ className?: string }>;
+  valueClass?: string;
+}> = ({ label, value, note, icon: Icon, valueClass = 'text-foreground' }) => (
+  <Card className="p-5 xl:col-span-3 sm:p-6">
+    <div className="flex items-start justify-between gap-3">
+      <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+      <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground">
+        <Icon className="h-[18px] w-[18px]" />
+      </span>
+    </div>
+    <div className={`mt-4 text-[32px] font-extrabold leading-none tracking-tight ${valueClass}`}>{value}</div>
+    <p className="mt-2 text-[12px] text-muted-foreground">{note}</p>
+  </Card>
+);
+
+const JobTile: React.FC<{
+  job: JobSummaryStats;
+  onSelectJob: (jobId: number, targetTab: 'applications' | 'ranking') => void;
+}> = ({ job, onSelectJob }) => {
+  const status = jobStatus(job);
+  const match = matchValue(job);
+
+  return (
+    <Card className="flex flex-col p-6">
+      <div className="flex items-start justify-between gap-3">
+        <Badge variant={status === 'open' ? 'success' : 'secondary'} className="capitalize">
+          {status}
+        </Badge>
+        <span className="text-[12px] font-semibold text-muted-foreground">#{job.job_id}</span>
+      </div>
+
+      <h3 className="mt-3 truncate text-[18px] font-bold tracking-tight text-foreground">{jobTitle(job)}</h3>
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted-foreground">
+        <span className="flex items-center gap-1">
+          <MapPin className="h-3.5 w-3.5" />
+          {job.location || 'Remote'}
+        </span>
+        <span className="flex items-center gap-1">
+          <Clock className="h-3.5 w-3.5" />
+          {job.experience_required_years !== undefined && job.experience_required_years !== null
+            ? `${job.experience_required_years}y min exp`
+            : 'Exp. not specified'}
+        </span>
+      </div>
+
+      <div className="mt-4 grid grid-cols-3 gap-2 rounded-card bg-muted p-3 text-center">
+        <div>
+          <div className="text-[15px] font-extrabold text-foreground">{job.total_applications}</div>
+          <div className="text-[11px] font-medium text-muted-foreground">Applicants</div>
+        </div>
+        <div>
+          <div className="text-[15px] font-extrabold text-success">{job.shortlisted_count}</div>
+          <div className="text-[11px] font-medium text-muted-foreground">Shortlisted</div>
+        </div>
+        <div>
+          <div className="text-[15px] font-extrabold text-emphasis">
+            {match !== null ? `${Math.round(match)}%` : '—'}
+          </div>
+          <div className="text-[11px] font-medium text-muted-foreground">Avg match</div>
+        </div>
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <Button variant="outline" size="sm" onClick={() => onSelectJob(job.job_id, 'ranking')}>
+          <Sparkles className="h-3.5 w-3.5" />
+          <span>Rankings</span>
+        </Button>
+        <Button variant="dark" size="sm" onClick={() => onSelectJob(job.job_id, 'applications')}>
+          <Users className="h-3.5 w-3.5" />
+          <span>Applicants</span>
+        </Button>
+      </div>
+    </Card>
+  );
+};
+
+const STACK_STYLES = [
+  {
+    card: 'border-ink bg-ink text-white',
+    chip: 'bg-white/10 text-white',
+    sub: 'text-white/60',
+    outline: 'border-white/25 text-white hover:bg-white/10',
+    solid: 'bg-lime text-lime-foreground hover:brightness-95',
+  },
+  {
+    card: 'border-lime bg-lime text-lime-foreground',
+    chip: 'bg-ink/10 text-ink',
+    sub: 'text-ink/60',
+    outline: 'border-ink/25 text-ink hover:bg-ink/10',
+    solid: 'bg-ink text-white hover:bg-black',
+  },
+  {
+    card: 'border-border bg-card text-foreground',
+    chip: 'bg-muted text-muted-foreground',
+    sub: 'text-muted-foreground',
+    outline: 'border-border text-foreground hover:bg-muted',
+    solid: 'bg-ink text-white hover:bg-black',
+  },
+];
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
   recruiter,
   jobs,
   onSelectJob,
   openCreateModal,
+  mode = 'dashboard',
 }) => {
   // Aggregate summary metrics
   const totalJobs = jobs.length;
   const totalApplications = jobs.reduce((acc, j) => acc + Number(j.total_applications || 0), 0);
   const totalShortlisted = jobs.reduce((acc, j) => acc + Number(j.shortlisted_count || 0), 0);
-  const avgScores = jobs.filter((j) => j.avg_match_score !== null).map((j) => Number(j.avg_match_score));
+  const avgScores = jobs
+    .filter((j) => j.avg_match_score !== null && j.avg_match_score !== undefined)
+    .map((j) => Number(j.avg_match_score));
   const overallAvgScore = avgScores.length
     ? (avgScores.reduce((a, b) => a + b, 0) / avgScores.length).toFixed(1)
-    : '84.5';
+    : '—';
+
+  const bestScore = avgScores.length ? Math.max(...avgScores) : 1;
+  const bestJobId = jobs.find((j) => matchValue(j) === bestScore && avgScores.length > 0)?.job_id;
+
+  const FORMULA = [
+    { label: 'Skill', weight: 50, note: 'Overlap with the skills the job requires' },
+    { label: 'Semantic', weight: 30, note: 'Text similarity between role and resume' },
+    { label: 'Experience', weight: 20, note: 'Years of experience against the minimum' },
+  ];
+
+  if (mode === 'jobs') {
+    return (
+      <div className="w-full">
+        {jobs.length === 0 ? (
+          <Card className="flex flex-col items-center justify-center gap-2 p-12 text-center">
+            <Briefcase className="h-8 w-8 text-muted-foreground" />
+            <p className="text-[15px] font-bold text-foreground">No job postings yet</p>
+            <p className="max-w-sm text-[13px] text-muted-foreground">
+              Post a position to start collecting and ranking applicants.
+            </p>
+            <Button variant="primary" onClick={openCreateModal} className="mt-2">
+              <Sparkles className="h-4 w-4" />
+              <span>Post Job</span>
+            </Button>
+          </Card>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 3xl:grid-cols-4">
+            {jobs.map((job) => (
+              <JobTile key={job.job_id} job={job} onSelectJob={onSelectJob} />
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-8 animate-fadeIn max-w-7xl mx-auto px-4 sm:px-6">
-      {/* Bento Hero Section */}
-      <div className="relative rounded-3xl border border-zinc-800/80 bg-zinc-950/70 p-6 sm:p-10 backdrop-blur-xl overflow-hidden">
-        {/* Subtle decorative glow */}
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-        
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-300">
-              <span className="w-2 h-2 rounded-full bg-emerald-400" />
-              <span>In-Database PL/pgSQL Matching Engine</span>
+    <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-12 xl:gap-5">
+      {/* KPI cards */}
+      <KpiCard
+        label="Active Postings"
+        value={totalJobs}
+        note="Open positions you are recruiting for"
+        icon={Briefcase}
+      />
+      <KpiCard
+        label="Total Applicants"
+        value={totalApplications}
+        note="Across all your postings"
+        icon={Users}
+      />
+      <KpiCard
+        label="Shortlisted"
+        value={totalShortlisted}
+        note="Moved forward by your team"
+        icon={CheckCircle2}
+        valueClass="text-success"
+      />
+      <KpiCard
+        label="Average Match"
+        value={`${overallAvgScore}${overallAvgScore === '—' ? '' : '%'}`}
+        note="Mean score of scored applicants"
+        icon={TrendingUp}
+        valueClass="text-emphasis"
+      />
+
+      {/* Formula card */}
+      <Card className="p-6 xl:col-span-3">
+        <p className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Match formula</p>
+        <h2 className="mt-1 text-[18px] font-bold tracking-tight text-foreground">How every score is built</h2>
+        <div className="mt-4 space-y-3">
+          {FORMULA.map((row) => (
+            <div key={row.label}>
+              <div className="flex items-center justify-between text-[13px]">
+                <span className="font-semibold text-foreground">{row.label}</span>
+                <span className="font-bold text-foreground">{row.weight}%</span>
+              </div>
+              <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-muted">
+                <div
+                  className={`h-full rounded-full ${row.label === 'Skill' ? 'bg-lime' : row.label === 'Semantic' ? 'bg-primary' : 'bg-ink'}`}
+                  style={{ width: `${row.weight * 2}%` }}
+                />
+              </div>
+              <p className="mt-1 text-[12px] text-muted-foreground">{row.note}</p>
             </div>
-            <div className="space-y-1">
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-display">
-              Recruiter Dashboard
-            </h1>
-            <p className="text-zinc-400 text-sm">
-              Monitoring talent pipelines for <span className="text-zinc-100 font-semibold">{recruiter?.company_name || 'TechCorp'}</span>. Candidate ranking and scoring are computed deterministically inside PostgreSQL (50% Skill + 30% Semantic + 20% Experience).
-            </p>
-          </div>
-          </div>
-
-          <div className="flex items-center gap-3 flex-shrink-0">
-            <Button onClick={openCreateModal} className="h-11 px-5 shadow-lg whitespace-nowrap flex-shrink-0">
-              <Plus className="w-4 h-4 mr-2" />
-              <span>Post New Position</span>
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* 4 Clean Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="hover:border-zinc-700/80 transition-colors">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription className="font-mono text-xs uppercase tracking-wider text-zinc-400">
-              Active Postings
-            </CardDescription>
-            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300">
-              <Briefcase className="w-4 h-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-white font-display">{totalJobs}</div>
-            <p className="text-xs text-emerald-400 mt-1 flex items-center gap-1">
-              <span>●</span> In `jobs` table
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:border-zinc-700/80 transition-colors">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription className="font-mono text-xs uppercase tracking-wider text-zinc-400">
-              Total Applicants
-            </CardDescription>
-            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300">
-              <Users className="w-4 h-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-white font-display">{totalApplications}</div>
-            <p className="text-xs text-zinc-500 mt-1">Across all open pipelines</p>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:border-zinc-700/80 transition-colors">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription className="font-mono text-xs uppercase tracking-wider text-zinc-400">
-              Shortlisted
-            </CardDescription>
-            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-emerald-400 font-display">{totalShortlisted}</div>
-            <p className="text-xs text-zinc-500 mt-1">Qualified via SQL rules</p>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:border-zinc-700/80 transition-colors">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardDescription className="font-mono text-xs uppercase tracking-wider text-zinc-400">
-              Average Match
-            </CardDescription>
-            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300">
-              <TrendingUp className="w-4 h-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-indigo-300 font-display">{overallAvgScore}%</div>
-            <p className="text-xs text-zinc-500 mt-1">From jobs and applications</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Mainline Job Positions Table / Bento Section */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-bold text-white font-display">Active Job Openings</h2>
-            <p className="text-xs text-zinc-400">Select a position to inspect real-time SQL candidate rankings or review applicants.</p>
-          </div>
-          <Badge variant="outline" className="font-mono text-[11px]">
-            {jobs.length} Positions Available
-          </Badge>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {jobs.map((job) => (
-            <Card
-              key={job.job_id}
-              className="group hover:border-zinc-700 transition-all duration-200 flex flex-col justify-between"
-            >
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between gap-2">
-                  <Badge
-                    variant={job.status === 'open' ? 'success' : 'secondary'}
-                    className="capitalize text-[11px]"
-                  >
-                    {job.status}
-                  </Badge>
-                  <span className="text-[11px] font-mono text-zinc-500">#{job.job_id}</span>
-                </div>
-                <CardTitle className="text-base font-semibold text-zinc-100 group-hover:text-white mt-2">
-                  {job.title}
-                </CardTitle>
-                <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-400 pt-1">
-                  <span className="flex items-center gap-1">
-                    <MapPin className="w-3 h-3 text-zinc-500" />
-                    {job.location || 'Remote'}
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-zinc-500" />
-                    {job.experience_required_years}y min exp
-                  </span>
-                </div>
-              </CardHeader>
-
-              <CardContent className="pt-0 space-y-4">
-                {/* Stats row */}
-                <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-zinc-900/60 border border-zinc-800/60 text-center">
-                  <div>
-                    <div className="text-xs font-bold text-zinc-200">{job.total_applications}</div>
-                    <div className="text-[10px] text-zinc-500 uppercase">Applicants</div>
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-emerald-400">{job.shortlisted_count}</div>
-                    <div className="text-[10px] text-zinc-500 uppercase">Shortlisted</div>
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-indigo-300">
-                      {job.avg_match_score ? `${Math.round(Number(job.avg_match_score))}%` : '—'}
-                    </div>
-                    <div className="text-[10px] text-zinc-500 uppercase">Avg Match</div>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="grid grid-cols-2 gap-2 pt-1">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => onSelectJob(job.job_id, 'ranking')}
-                    className="w-full text-xs"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 mr-1 text-zinc-400" />
-                    <span>Rankings</span>
-                  </Button>
-
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => onSelectJob(job.job_id, 'applications')}
-                    className="w-full text-xs"
-                  >
-                    <Users className="w-3.5 h-3.5 mr-1" />
-                    <span>Applicants</span>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
           ))}
         </div>
+        <p className="mt-4 rounded-card bg-muted p-3 text-[12px] leading-relaxed text-muted-foreground">
+          Final score = 50% skill + 30% semantic + 20% experience, computed in the database.
+        </p>
+      </Card>
+
+      {/* Bar chart */}
+      <Card className="flex flex-col p-6 sm:col-span-2 xl:col-span-6">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-[18px] font-bold tracking-tight text-foreground">Average match by job</h2>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">Mean final score per posting</p>
+          </div>
+          <Badge variant="outline">Score %</Badge>
+        </div>
+
+        {jobs.length === 0 ? (
+          <div className="flex flex-1 flex-col items-center justify-center gap-1 py-10 text-center">
+            <TrendingUp className="h-7 w-7 text-muted-foreground" />
+            <p className="text-[13px] font-semibold text-foreground">No scores to chart yet</p>
+            <p className="text-[12px] text-muted-foreground">Scores appear once candidates are matched.</p>
+          </div>
+        ) : (
+          <>
+            <div className="relative mt-6 flex-1">
+              {/* dashed gridlines */}
+              <div className="pointer-events-none absolute inset-0 flex flex-col justify-between">
+                {[100, 75, 50, 25, 0].map((tick) => (
+                  <div key={tick} className="flex items-center gap-2">
+                    <span className="w-7 shrink-0 text-right text-[10px] font-medium text-muted-foreground">
+                      {tick}
+                    </span>
+                    <div className="h-px w-full border-t border-dashed border-border" />
+                  </div>
+                ))}
+              </div>
+
+              <div className="relative flex h-[190px] items-end gap-2 pl-9 sm:gap-3">
+                {jobs.map((job) => {
+                  const value = matchValue(job);
+                  const isBest = job.job_id === bestJobId && value !== null;
+                  const height = value === null ? 4 : Math.max(6, (value / Math.max(bestScore, 100)) * 100);
+                  return (
+                    <div key={job.job_id} className="flex h-full flex-1 flex-col items-center justify-end">
+                      <span className="mb-1 text-[11px] font-bold text-muted-foreground">
+                        {value !== null ? Math.round(value) : '—'}
+                      </span>
+                      <div
+                        className={`w-full max-w-[46px] rounded-t-lg ${
+                          value === null ? 'bg-border' : isBest ? 'bg-emphasis' : 'bg-primary/40'
+                        }`}
+                        style={{ height: `${height}%` }}
+                        title={`${jobTitle(job)} — ${value !== null ? `${Math.round(value)}%` : 'no score'}`}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-2 flex gap-2 pl-9 sm:gap-3">
+              {jobs.map((job) => (
+                <div
+                  key={job.job_id}
+                  className="min-w-0 flex-1 truncate text-center text-[11px] font-medium text-muted-foreground"
+                  title={jobTitle(job)}
+                >
+                  {jobTitle(job)}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+      </Card>
+
+      {/* Stacked job list, alternating black / lime / white */}
+      <div className="flex flex-col gap-3 sm:col-span-2 xl:col-span-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[18px] font-bold tracking-tight text-foreground">Open roles</h2>
+          <span className="text-[12px] font-semibold text-muted-foreground">{jobs.length} total</span>
+        </div>
+
+        {jobs.length === 0 ? (
+          <Card className="p-6 text-center">
+            <Briefcase className="mx-auto h-7 w-7 text-muted-foreground" />
+            <p className="mt-2 text-[13px] font-semibold text-foreground">Nothing open right now</p>
+            <Button variant="primary" size="sm" onClick={openCreateModal} className="mt-3">
+              Post a job
+            </Button>
+          </Card>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {jobs.map((job, index) => {
+              const s = STACK_STYLES[index % 3];
+              const status = jobStatus(job);
+              const match = matchValue(job);
+              return (
+                <div key={job.job_id} className={`rounded-panel border p-5 ${s.card}`}>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${s.chip}`}
+                    >
+                      {status}
+                    </span>
+                    <span className={`text-[11px] font-semibold ${s.sub}`}>#{job.job_id}</span>
+                  </div>
+
+                  <h3 className="mt-3 truncate text-[15px] font-bold">{jobTitle(job)}</h3>
+                  <p className={`mt-1 truncate text-[12px] ${s.sub}`}>
+                    {job.location || 'Remote'}
+                    {job.experience_required_years !== undefined && job.experience_required_years !== null
+                      ? ` · ${job.experience_required_years}y min exp`
+                      : ''}
+                  </p>
+
+                  <div className="mt-3 flex items-center gap-4 text-[12px] font-semibold">
+                    <span>{job.total_applications} applicants</span>
+                    <span>{job.shortlisted_count} shortlisted</span>
+                    <span>{match !== null ? `${Math.round(match)}%` : '—'} avg</span>
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    <button
+                      onClick={() => onSelectJob(job.job_id, 'ranking')}
+                      className={`flex h-9 items-center justify-center gap-1.5 rounded-full border px-3 text-[12px] font-semibold transition-colors ${s.outline}`}
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      Rankings
+                    </button>
+                    <button
+                      onClick={() => onSelectJob(job.job_id, 'applications')}
+                      className={`flex h-9 items-center justify-center gap-1.5 rounded-full px-3 text-[12px] font-semibold transition-colors ${s.solid}`}
+                    >
+                      <Users className="h-3.5 w-3.5" />
+                      Applicants
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );

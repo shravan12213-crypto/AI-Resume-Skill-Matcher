@@ -34,59 +34,57 @@ export const StatusHistoryModal: React.FC<StatusHistoryModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
-        
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#101828]/40 p-4">
+      <div className="flex max-h-[90vh] w-full max-w-modal flex-col overflow-hidden rounded-panel border border-border bg-card">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-zinc-800 bg-zinc-900/90">
-          <div>
-            <h2 className="text-base font-semibold text-white font-display flex items-center gap-2">
-              <History className="w-4 h-4 text-zinc-300" />
-              <span>Application Audit Trail</span>
+        <div className="flex items-start justify-between gap-4 border-b border-border px-6 py-5">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 text-[18px] font-bold tracking-tight text-foreground">
+              <History className="h-4 w-4 text-muted-foreground" />
+              <span>Status history</span>
             </h2>
-            <p className="text-xs text-zinc-400">
-              Triggered via <code className="text-zinc-200 font-mono text-[11px]">trg_application_status_history</code>
+            <p className="mt-0.5 text-[12px] text-muted-foreground">
+              Recorded by the application status trigger.
             </p>
           </div>
-          <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0 rounded-full">
-            <X className="w-4 h-4 text-zinc-400" />
+          <Button variant="outline" size="icon" onClick={onClose} className="flex-shrink-0" aria-label="Close">
+            <X className="h-4 w-4" />
           </Button>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-6 space-y-4 overflow-y-auto flex-1">
+        {/* Body */}
+        <div className="flex-1 overflow-y-auto px-6 py-5">
           {loading ? (
-            <div className="py-8 flex flex-col items-center justify-center text-zinc-400 space-y-2">
-              <Loader2 className="w-6 h-6 animate-spin text-zinc-400" />
-              <span className="text-xs">Reading trigger audit records...</span>
+            <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              <span className="text-[13px] font-semibold text-foreground">Reading audit records...</span>
             </div>
           ) : history.length === 0 ? (
-            <div className="text-center py-8 text-zinc-500 text-xs">
-              <ShieldCheck className="w-8 h-8 mx-auto text-zinc-600 mb-2" />
-              <p className="font-medium text-zinc-300">No status modifications recorded yet.</p>
-              <p className="mt-1">Updating an applicant's status will automatically record an immutable row.</p>
+            <div className="flex flex-col items-center justify-center gap-1 py-10 text-center">
+              <ShieldCheck className="h-8 w-8 text-muted-foreground" />
+              <p className="mt-1 text-[14px] font-bold text-foreground">No status changes recorded</p>
+              <p className="max-w-sm text-[12px] text-muted-foreground">
+                Changing an applicant's status automatically records an immutable row.
+              </p>
             </div>
           ) : (
-            <div className="relative border-l border-zinc-800 ml-3 pl-5 space-y-5">
+            <div className="relative ml-2 space-y-4 border-l border-border pl-5">
               {history.map((h) => (
-                <div key={h.history_id} className="relative group">
-                  {/* Dot */}
-                  <div className="absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full bg-zinc-300 ring-4 ring-zinc-900" />
-
-                  <div className="bg-zinc-950/80 p-3.5 rounded-2xl border border-zinc-800 space-y-2">
-                    <div className="flex items-center gap-2 text-xs">
-                      <Badge variant="secondary" className="text-[10px] uppercase font-mono">
+                <div key={h.history_id} className="relative">
+                  <div className="absolute -left-[25px] top-4 h-2.5 w-2.5 rounded-full bg-ink ring-4 ring-card" />
+                  <div className="rounded-panel border border-border p-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge variant="secondary" className="capitalize">
                         {h.old_status || 'Initial'}
                       </Badge>
-                      <ArrowRight className="w-3 h-3 text-zinc-500" />
-                      <Badge variant="default" className="text-[10px] uppercase font-mono">
+                      <ArrowRight className="h-3 w-3 text-muted-foreground" />
+                      <Badge variant="default" className="capitalize">
                         {h.new_status}
                       </Badge>
                     </div>
-
-                    <div className="flex items-center text-[11px] text-zinc-500 gap-1.5 pt-0.5">
-                      <Clock className="w-3 h-3" />
-                      <span className="font-mono">{new Date(h.changed_at).toLocaleString()}</span>
+                    <div className="mt-2 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      <span>{new Date(h.changed_at).toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
@@ -96,9 +94,9 @@ export const StatusHistoryModal: React.FC<StatusHistoryModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 border-t border-zinc-800 bg-zinc-950/60 flex justify-end">
-          <Button variant="secondary" size="sm" onClick={onClose}>
-            Close History
+        <div className="flex justify-end border-t border-border px-6 py-4">
+          <Button variant="outline" size="sm" onClick={onClose}>
+            Close history
           </Button>
         </div>
       </div>

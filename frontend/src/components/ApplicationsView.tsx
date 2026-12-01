@@ -2,16 +2,8 @@
 import React, { useState } from 'react';
 import {
   Users,
-  Filter,
   History,
-  CheckCircle2,
-  XCircle,
-  Award,
-  FileText,
-  ChevronRight,
-  Sparkles,
   Search,
-  Clock
 } from 'lucide-react';
 import { Application, JobSummaryStats } from '../types';
 import { Badge } from './ui/Badge';
@@ -27,6 +19,12 @@ interface ApplicationsViewProps {
   onViewHistory: (applicationId: number) => void;
   onExplainMatch: (jobId: number, candidateId: number) => void;
 }
+
+const initials = (name?: string) => {
+  const parts = (name || '').trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
+};
 
 export const ApplicationsView: React.FC<ApplicationsViewProps> = ({
   jobs,
@@ -61,136 +59,130 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({
     }
   };
 
+  const jobOptions = jobs.map((j) => ({
+    id: j.job_id,
+    label: `${j.job_title || j.title || `Job #${j.job_id}`} (${j.total_applications})`,
+  }));
+
   return (
-    <div className="space-y-6 animate-fadeIn max-w-7xl mx-auto px-4 sm:px-6">
-      {/* Top Header & Position Selector */}
-      <div className="relative rounded-3xl border border-zinc-800/80 bg-zinc-950/70 p-6 sm:p-8 backdrop-blur-xl">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-300">
-              <History className="w-3.5 h-3.5 text-zinc-400" />
-              <span>Automated Audit Triggers (`application_status_history`)</span>
-            </div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white font-display flex items-center gap-2.5">
-              <Users className="w-7 h-7 text-zinc-200" />
-              <span>Applicant Tracking Pipeline</span>
-            </h1>
-            <p className="text-zinc-400 text-xs sm:text-sm max-w-xl">
-              Updating application status automatically invokes PostgreSQL row-level triggers to write timestamped audit records.
-            </p>
+    <div className="grid w-full grid-cols-1 gap-4 xl:grid-cols-12 xl:gap-5">
+      {/* Filters */}
+      <Card className="p-4 sm:p-5 xl:col-span-12">
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+          {/* Segmented status pill */}
+          <div className="scrollbar-none flex items-center gap-1 overflow-x-auto rounded-full border border-border bg-muted p-1">
+            {['all', 'applied', 'shortlisted', 'hired', 'rejected'].map((st) => (
+              <button
+                key={st}
+                onClick={() => setStatusFilter(st)}
+                className={`h-9 flex-shrink-0 whitespace-nowrap rounded-full px-4 text-[12px] font-semibold capitalize transition-colors ${
+                  statusFilter === st
+                    ? 'bg-ink text-ink-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {st} ({st === 'all' ? applications.length : applications.filter((a) => a.application_status === st).length})
+              </button>
+            ))}
           </div>
 
-          {/* Job Selector Dropdown */}
-          <div className="flex flex-col gap-1.5 min-w-[240px]">
-            <label className="text-[11px] font-mono uppercase tracking-wider text-zinc-400">Position</label>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            {/* Search */}
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="text"
+                placeholder="Filter applicant name..."
+                value={searchFilter}
+                onChange={(e) => setSearchFilter(e.target.value)}
+                className="h-10 w-full rounded-full border border-border bg-card pl-10 pr-4 text-[13px] text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
+              />
+            </div>
+
+            {/* Job selector */}
             <select
-              className="bg-zinc-900 border border-zinc-700/80 text-zinc-200 text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-zinc-600 font-medium"
+              className="h-10 w-full rounded-full border border-border bg-card px-4 text-[13px] font-semibold text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 sm:w-64"
               value={selectedJobId || ''}
               onChange={(e) => setSelectedJobId(parseInt(e.target.value, 10))}
             >
-              {jobs.map((j) => (
-                <option key={j.job_id} value={j.job_id}>
-                  {j.title} ({j.total_applications} applicants)
+              {jobOptions.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.label}
                 </option>
               ))}
             </select>
           </div>
         </div>
-      </div>
+      </Card>
 
-      {/* Filter Tabs & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 bg-zinc-900/60 p-1 rounded-2xl border border-zinc-800/60">
-          {['all', 'applied', 'shortlisted', 'hired', 'rejected'].map((st) => (
-            <button
-              key={st}
-              onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-medium capitalize transition-all select-none ${
-                statusFilter === st
-                  ? 'bg-zinc-100 text-zinc-950 font-semibold shadow-sm'
-                  : 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800/50'
-              }`}
-            >
-              {st} ({st === 'all' ? applications.length : applications.filter((a) => a.application_status === st).length})
-            </button>
-          ))}
-        </div>
-
-        <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
-          <input
-            type="text"
-            placeholder="Filter applicant name..."
-            value={searchFilter}
-            onChange={(e) => setSearchFilter(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-zinc-900/80 border border-zinc-800 rounded-xl text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-zinc-600 transition-colors"
-          />
-        </div>
-      </div>
-
-      {/* Applications Data Table */}
-      <div className="rounded-2xl border border-zinc-800/80 bg-zinc-950/60 backdrop-blur-xl overflow-hidden shadow-xl">
+      {/* Table */}
+      <Card className="overflow-hidden xl:col-span-12">
         {filteredApplications.length === 0 ? (
-          <div className="p-12 text-center text-zinc-500">
-            <Users className="w-10 h-10 mx-auto text-zinc-700 mb-2" />
-            <p className="text-sm font-semibold text-zinc-300">No applications match this filter</p>
-            <p className="text-xs text-zinc-500 mt-1">Try selecting another filter or posting.</p>
+          <div className="flex flex-col items-center justify-center gap-1 p-14 text-center">
+            <Users className="h-8 w-8 text-muted-foreground" />
+            <p className="mt-1 text-[15px] font-bold text-foreground">No applications match this filter</p>
+            <p className="text-[13px] text-muted-foreground">
+              Try another status or search term, or post a new job.
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-zinc-300">
-              <thead className="bg-zinc-900/90 text-zinc-400 font-mono uppercase text-[11px] border-b border-zinc-800">
-                <tr>
-                  <th className="px-6 py-3.5">Candidate</th>
-                  <th className="px-6 py-3.5">Status</th>
-                  <th className="px-6 py-3.5">Match Score</th>
-                  <th className="px-6 py-3.5">Applied At</th>
-                  <th className="px-6 py-3.5 text-right">Actions</th>
+            <table className="w-full min-w-[860px] text-left">
+              <thead>
+                <tr className="border-b border-border">
+                  <th className="px-6 py-4 text-[12px] font-semibold text-muted-foreground">Candidate</th>
+                  <th className="px-6 py-4 text-[12px] font-semibold text-muted-foreground">Status</th>
+                  <th className="px-6 py-4 text-[12px] font-semibold text-muted-foreground">Match Score</th>
+                  <th className="px-6 py-4 text-[12px] font-semibold text-muted-foreground">Applied At</th>
+                  <th className="px-6 py-4 text-right text-[12px] font-semibold text-muted-foreground">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-800/60">
+              <tbody>
                 {filteredApplications.map((app) => (
-                  <tr key={app.application_id} className="hover:bg-zinc-900/40 transition-colors">
-                    
-                    {/* Candidate info */}
+                  <tr
+                    key={app.application_id}
+                    className="border-b border-border transition-colors last:border-b-0 hover:bg-muted/70"
+                  >
                     <td className="px-6 py-4">
-                      <div className="font-semibold text-zinc-100">{app.candidate_name}</div>
-                      <div className="text-zinc-500 text-[11px] font-mono">{app.candidate_email}</div>
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-muted text-[12px] font-bold text-foreground">
+                          {initials(app.candidate_name)}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="truncate text-[14px] font-semibold text-foreground">
+                            {app.candidate_name}
+                          </div>
+                          <div className="truncate text-[12px] text-muted-foreground">{app.candidate_email}</div>
+                        </div>
+                      </div>
                     </td>
 
-                    {/* Status badge */}
-                    <td className="px-6 py-4">
-                      {getStatusBadge(app.application_status)}
-                    </td>
+                    <td className="px-6 py-4">{getStatusBadge(app.application_status)}</td>
 
-                    {/* Score */}
                     <td className="px-6 py-4">
                       {app.final_score != null ? (
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-zinc-200 text-sm">
+                          <span className="text-[14px] font-extrabold text-foreground">
                             {Number(app.final_score).toFixed(0)}%
                           </span>
                           <button
                             onClick={() => selectedJobId && onExplainMatch(selectedJobId, app.candidate_id)}
-                            className="text-[11px] text-zinc-400 hover:text-zinc-200 underline"
+                            className="rounded-full px-2 py-1 text-[12px] font-semibold text-emphasis underline decoration-transparent transition-colors hover:decoration-current"
                           >
                             Details
                           </button>
                         </div>
                       ) : (
-                        <span className="text-zinc-600 font-mono">—</span>
+                        <span className="text-[13px] text-muted-foreground">—</span>
                       )}
                     </td>
 
-                    {/* Applied date */}
-                    <td className="px-6 py-4 text-zinc-400 font-mono text-[11px]">
+                    <td className="px-6 py-4 text-[13px] text-muted-foreground">
                       {new Date(app.applied_at).toLocaleDateString()}
                     </td>
 
-                    {/* Workflow actions */}
-                    <td className="px-6 py-4 text-right">
-                      <div className="inline-flex items-center gap-2">
-                        {/* Status Select */}
+                    <td className="px-6 py-4">
+                      <div className="flex items-center justify-end gap-2">
                         <select
                           value={app.application_status}
                           onChange={(e) =>
@@ -199,7 +191,7 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({
                               e.target.value as 'applied' | 'shortlisted' | 'rejected' | 'hired'
                             )
                           }
-                          className="bg-zinc-900 border border-zinc-700/80 text-zinc-200 text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:ring-1 focus:ring-zinc-500"
+                          className="h-9 rounded-full border border-border bg-card px-3 text-[12px] font-semibold text-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                         >
                           <option value="applied">Applied</option>
                           <option value="shortlisted">Shortlist</option>
@@ -207,15 +199,14 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({
                           <option value="rejected">Reject</option>
                         </select>
 
-                        {/* Audit History Trigger */}
                         <Button
-                          variant="ghost"
-                          size="sm"
+                          variant="outline"
+                          size="icon"
                           onClick={() => onViewHistory(app.application_id)}
-                          className="h-8 px-2 text-zinc-400 hover:text-zinc-200"
-                          title="View Trigger Audit Trail"
+                          title="View status history"
+                          aria-label="View status history"
                         >
-                          <History className="w-3.5 h-3.5" />
+                          <History className="h-4 w-4" />
                         </Button>
                       </div>
                     </td>
@@ -225,7 +216,7 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({
             </table>
           </div>
         )}
-      </div>
+      </Card>
     </div>
   );
 };

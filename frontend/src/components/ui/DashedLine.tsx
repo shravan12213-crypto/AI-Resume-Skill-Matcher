@@ -17,8 +17,8 @@ export const DashedLine: React.FC<DashedLineProps> = ({
       className={twMerge(
         clsx(
           orientation === 'horizontal'
-            ? 'w-full h-px border-b border-dashed border-zinc-800'
-            : 'h-full w-px border-r border-dashed border-zinc-800',
+            ? 'w-full h-px border-b border-dashed border-border'
+            : 'h-full w-px border-r border-dashed border-border',
           className
         )
       )}

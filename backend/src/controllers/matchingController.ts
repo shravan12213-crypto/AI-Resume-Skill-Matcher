@@ -8,7 +8,7 @@ import * as matchingService from '../services/matchingService';
 export const getTopCandidates = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const jobId = parseInt(req.params.jobId, 10);
-    const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 10;
+    const limit = req.query.limit ? parseInt(req.query.limit as string, 10) : 50;
 
     if (isNaN(jobId)) {
       res.status(400).json({ success: false, message: 'Invalid job ID' });

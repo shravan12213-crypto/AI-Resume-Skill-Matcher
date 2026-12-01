@@ -159,15 +159,15 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between gap-2">
                   <Badge
-                    variant={job.status === 'open' ? 'success' : 'secondary'}
+                    variant={(job.status || job.job_status) === 'open' ? 'success' : 'secondary'}
                     className="capitalize text-[11px]"
                   >
-                    {job.status}
+                    {job.status || job.job_status}
                   </Badge>
                   <span className="text-[11px] font-mono text-zinc-500">#{job.job_id}</span>
                 </div>
                 <CardTitle className="text-base font-semibold text-zinc-100 group-hover:text-white mt-2">
-                  {job.title}
+                  {job.title || job.job_title}
                 </CardTitle>
                 <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-400 pt-1">
                   <span className="flex items-center gap-1">

@@ -39,7 +39,7 @@ export const RankingView: React.FC<RankingViewProps> = ({
 
   const filteredCandidates = rankedCandidates.filter((c) =>
     (c.candidate_name || '').toLowerCase().includes(searchFilter.toLowerCase()) ||
-    (c.candidate_email || '').toLowerCase().includes(searchFilter.toLowerCase())
+    (c.email || c.candidate_email || '').toLowerCase().includes(searchFilter.toLowerCase())
   );
 
   return (
@@ -72,7 +72,7 @@ export const RankingView: React.FC<RankingViewProps> = ({
             >
               {jobs.map((j) => (
                 <option key={j.job_id} value={j.job_id}>
-                  {j.title} ({j.total_applications} applicants)
+                  {j.title || j.job_title} ({j.total_applications} applicants)
                 </option>
               ))}
             </select>
@@ -147,7 +147,7 @@ export const RankingView: React.FC<RankingViewProps> = ({
                           </Badge>
                         )}
                       </div>
-                      <p className="text-xs text-zinc-400">{c.candidate_email}</p>
+                      <p className="text-xs text-zinc-400">{c.email || c.candidate_email}</p>
                       <div className="flex items-center gap-3 text-[11px] text-zinc-500 pt-0.5">
                         <span>Candidate ID: #{c.candidate_id}</span>
                         {c.years_experience !== undefined && (

@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import { Navbar } from './components/Navbar';
 import { DashboardView } from './components/DashboardView';
+import { JobsView } from './components/JobsView';
 import { ApplicationsView } from './components/ApplicationsView';
 import { RankingView } from './components/RankingView';
 import { CandidateResumeView } from './components/CandidateResumeView';
@@ -62,12 +63,12 @@ export function App() {
     }
   };
 
-  // 3. Load Applications & Ranked Candidates when selectedJobId changes
+  // 3. Load Applications & Ranked Candidates when selectedJobId changes or tab returns to ranking/applications
   useEffect(() => {
-    if (selectedJobId) {
+    if (selectedJobId && (activeTab === 'ranking' || activeTab === 'applications' || activeTab === 'dashboard')) {
       loadJobDetails(selectedJobId);
     }
-  }, [selectedJobId]);
+  }, [selectedJobId, activeTab]);
 
   const loadJobDetails = async (jobId: number) => {
     try {
@@ -131,11 +132,10 @@ export function App() {
         )}
 
         {activeTab === 'jobs' && (
-          <DashboardView
-            recruiter={recruiter}
-            jobs={jobs}
+          <JobsView
             onSelectJob={handleSelectJobFromDashboard}
             openCreateModal={() => setIsCreateModalOpen(true)}
+            onJobUpdated={() => loadRecruiterData(currentRecruiterId)}
           />
         )}
 

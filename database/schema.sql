@@ -67,6 +67,7 @@ CREATE TABLE resume_extracted_data (
     experience     JSONB,
     projects       JSONB,
     certifications JSONB,
+    skills         JSONB NOT NULL DEFAULT '[]'::jsonb,
     extracted_at   TIMESTAMP NOT NULL DEFAULT NOW(),
     FOREIGN KEY (resume_id) REFERENCES resumes(resume_id) ON DELETE CASCADE
 );

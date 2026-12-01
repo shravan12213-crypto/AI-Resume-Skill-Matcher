@@ -54,6 +54,14 @@ export const ExplainMatchModal: React.FC<ExplainMatchModalProps> = ({
   const semanticContribution = (semanticScore * 0.3).toFixed(1);
   const expContribution = (expScore * 0.2).toFixed(1);
 
+  const matchedSkills = data?.skills_breakdown?.matched || data?.matched_skills || [];
+  const missingSkills = data?.skills_breakdown
+    ? [
+        ...(data.skills_breakdown.missing_required || []),
+        ...(data.skills_breakdown.missing_optional || []),
+      ]
+    : data?.missing_skills || [];
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-zinc-950/80 backdrop-blur-md animate-fadeIn">
       <div className="relative w-full max-w-2xl bg-zinc-900 border border-zinc-800 rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
@@ -161,19 +169,19 @@ export const ExplainMatchModal: React.FC<ExplainMatchModalProps> = ({
                     <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                     <span>Matched Skills</span>
                     <span className="text-zinc-500 font-mono text-[11px]">
-                      ({data?.matched_skills?.length || 0})
+                      ({matchedSkills.length})
                     </span>
                   </div>
 
                   <div className="flex flex-wrap gap-2">
-                    {data?.matched_skills && data.matched_skills.length > 0 ? (
-                      data.matched_skills.map((s, idx) => (
+                    {matchedSkills.length > 0 ? (
+                      matchedSkills.map((s: any, idx: number) => (
                         <Badge key={idx} variant="matched" className="py-1 px-2.5 gap-1.5">
                           <span>✅</span>
                           <span>{s.skill_name}</span>
-                          {s.proficiency && (
+                          {(s.candidate_proficiency || s.proficiency) && (
                             <span className="text-[10px] text-emerald-400/80 font-mono">
-                              ({s.proficiency})
+                              ({s.candidate_proficiency || s.proficiency})
                             </span>
                           )}
                         </Badge>
@@ -190,13 +198,13 @@ export const ExplainMatchModal: React.FC<ExplainMatchModalProps> = ({
                     <XCircle className="w-4 h-4 text-rose-400" />
                     <span>Missing Required Skills</span>
                     <span className="text-zinc-500 font-mono text-[11px]">
-                      ({data?.missing_skills?.length || 0})
+                      ({missingSkills.length})
                     </span>
                   </div>
 
                   <div className="flex flex-wrap gap-2">
-                    {data?.missing_skills && data.missing_skills.length > 0 ? (
-                      data.missing_skills.map((s, idx) => (
+                    {missingSkills.length > 0 ? (
+                      missingSkills.map((s: any, idx: number) => (
                         <Badge key={idx} variant="missing" className="py-1 px-2.5 gap-1.5">
                           <span className="text-rose-400">❌</span>
                           <span>{s.skill_name}</span>

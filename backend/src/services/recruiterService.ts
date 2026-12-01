@@ -52,8 +52,12 @@ export const getRecruiterJobsWithStats = async (recruiterId: number) => {
     SELECT 
       j.job_id,
       j.recruiter_id,
+      j.title,
       j.title AS job_title,
+      j.status,
       j.status AS job_status,
+      j.location,
+      j.experience_required AS experience_required_years,
       j.created_at,
       COUNT(a.application_id) AS total_applications,
       COUNT(CASE WHEN a.status = 'applied' THEN 1 END) AS pending_applications,

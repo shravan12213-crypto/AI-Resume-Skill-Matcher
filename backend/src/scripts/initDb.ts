@@ -69,9 +69,13 @@ async function init() {
         experience     JSONB,
         projects       JSONB,
         certifications JSONB,
+        skills         JSONB NOT NULL DEFAULT '[]'::jsonb,
         extracted_at   TIMESTAMP NOT NULL DEFAULT NOW(),
         FOREIGN KEY (resume_id) REFERENCES resumes(resume_id) ON DELETE CASCADE
     );
+
+    ALTER TABLE resume_extracted_data
+    ADD COLUMN IF NOT EXISTS skills JSONB NOT NULL DEFAULT '[]'::jsonb;
 
     CREATE TABLE IF NOT EXISTS jobs (
         job_id              SERIAL PRIMARY KEY,

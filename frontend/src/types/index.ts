@@ -120,3 +120,53 @@ export interface ExplainableMatch {
   };
 }
 
+export interface ExtractedEducation {
+  degree: string;
+  institution: string;
+  field: string;
+  start: string;
+  end: string;
+  grade: string;
+}
+
+export interface ExtractedExperience {
+  title: string;
+  company: string;
+  location: string;
+  start: string;
+  end: string;
+}
+
+export interface ExtractedProject {
+  name: string;
+  description: string;
+}
+
+export interface ExtractedCertification {
+  name: string;
+  issuer: string;
+  year: string;
+}
+
+export interface ResumeExtractedData {
+  extraction_id: number;
+  resume_id: number;
+  education: ExtractedEducation[];
+  experience: ExtractedExperience[];
+  projects: ExtractedProject[];
+  certifications: ExtractedCertification[];
+  skills: string[];
+  extracted_at: string;
+}
+
+export interface Resume {
+  resume_id: number;
+  candidate_id: number;
+  file_name: string;
+  file_url: string;
+  raw_text: string | null;
+  uploaded_at: string;
+  extracted_data?: ResumeExtractedData | null;
+}
+
+

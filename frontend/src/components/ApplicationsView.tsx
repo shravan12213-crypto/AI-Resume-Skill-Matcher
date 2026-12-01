@@ -90,7 +90,7 @@ export const ApplicationsView: React.FC<ApplicationsViewProps> = ({
             >
               {jobs.map((j) => (
                 <option key={j.job_id} value={j.job_id}>
-                  {j.title} ({j.total_applications} applicants)
+                  {j.title || j.job_title} ({j.total_applications} applicants)
                 </option>
               ))}
             </select>

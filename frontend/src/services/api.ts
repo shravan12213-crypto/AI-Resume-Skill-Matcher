@@ -81,7 +81,10 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status }),
     });
-    const json = await res.json();
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.success) {
+      throw new Error(json.message || 'Failed to update job status');
+    }
     return json.data;
   },
 
@@ -117,7 +120,7 @@ export const api = {
   },
 
   // Matching
-  getTopCandidates: async (jobId: number, limit = 10): Promise<RankedCandidate[]> => {
+  getTopCandidates: async (jobId: number, limit = 50): Promise<RankedCandidate[]> => {
     try {
       const res = await fetch(`${API_BASE}/matching/job/${jobId}/top-candidates?limit=${limit}`);
       if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
@@ -140,6 +143,59 @@ export const api = {
   },
 
   // Candidates & AI Resume Extraction
+  getCandidates: async () => {
+    try {
+      const res = await fetch(`${API_BASE}/candidates`);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || 'Failed to fetch candidates');
+      }
+      return json.data || [];
+    } catch (err: any) {
+      throw new Error(err.message || 'Failed to fetch candidates');
+    }
+  },
+
+  uploadNewCandidateResume: async (file: File, name?: string) => {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      if (name?.trim()) formData.append('name', name.trim());
+      const res = await fetch(`${API_BASE}/candidates/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || `HTTP error! status: ${res.status}`);
+      }
+      return json.data;
+    } catch (err: any) {
+      throw new Error(err.message || 'Failed to create candidate from resume file');
+    }
+  },
+
+  createNewCandidateWithResume: async (data: {
+    name?: string;
+    file_name: string;
+    file_url?: string;
+    raw_text?: string;
+  }) => {
+    try {
+      const res = await fetch(`${API_BASE}/candidates/with-resume`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || `HTTP error! status: ${res.status}`);
+      }
+      return json.data;
+    } catch (err: any) {
+      throw new Error(err.message || 'Failed to create candidate with resume');
+    }
+  },
   getCandidateProfile: async (candidateId: number) => {
     try {
       const res = await fetch(`${API_BASE}/candidates/${candidateId}`);
@@ -194,19 +250,41 @@ export const api = {
     }
   },
 
-  createResume: async (candidateId: number, data: { file_name: string; file_url: string; raw_text?: string }) => {
+  createResume: async (
+    candidateId: number,
+    data: { file_name: string; file_url?: string; raw_text?: string }
+  ) => {
     try {
       const res = await fetch(`${API_BASE}/candidates/${candidateId}/resumes`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       });
-      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-      const json = await res.json();
-      if (!json.success) throw new Error(json.message || 'Failed to create resume');
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || `HTTP error! status: ${res.status}`);
+      }
       return json.data;
     } catch (err: any) {
       throw new Error(err.message || 'Failed to create resume');
+    }
+  },
+
+  uploadResumeFile: async (candidateId: number, file: File) => {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch(`${API_BASE}/candidates/${candidateId}/resumes/upload`, {
+        method: 'POST',
+        body: formData,
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || `HTTP error! status: ${res.status}`);
+      }
+      return json.data;
+    } catch (err: any) {
+      throw new Error(err.message || 'Failed to upload resume file');
     }
   },
 
@@ -215,10 +293,14 @@ export const api = {
       const res = await fetch(`${API_BASE}/candidates/${candidateId}/resumes/${resumeId}/extract`, {
         method: 'POST',
       });
-      if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-      const json = await res.json();
-      if (!json.success) throw new Error(json.message || 'AI extraction failed');
-      return json.data;
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || `AI extraction failed (HTTP ${res.status})`);
+      }
+      return {
+        ...json.data,
+        model: json.model,
+      };
     } catch (err: any) {
       throw new Error(err.message || 'AI extraction failed');
     }

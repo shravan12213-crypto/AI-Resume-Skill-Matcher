@@ -101,7 +101,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center gap-2 flex-shrink-0">
           {/* PostgreSQL Live Indicator */}
           <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-zinc-900/80 border border-zinc-800 text-[11px] text-zinc-400 flex-shrink-0 whitespace-nowrap">
-            <span className={`w-2 h-2 rounded-full ${dbStatus.status === 'connected' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+            <span className={`w-2 h-2 rounded-full ${dbStatus.database === 'connected' || dbStatus.status === 'healthy' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
             <span className="font-mono text-zinc-300">PL/pgSQL</span>
           </div>
 
